@@ -4,6 +4,27 @@ with source as (
 
 ),
 
+-- A run can list several triggers; the first is what started it.
+first_triggers as (
+
+    select
+        _dlt_parent_id,
+        trigger_type
+    from ({{ dlt_child_table(source('orchestra', 'pipeline_runs__triggered_by'), 'trigger_type') }}) as triggers
+    where _dlt_list_idx = 0
+
+),
+
+joined as (
+
+    select
+        source.*,
+        first_triggers.trigger_type
+    from source
+    left join first_triggers on source._dlt_id = first_triggers._dlt_parent_id
+
+),
+
 renamed as (
 
     select
@@ -14,7 +35,7 @@ renamed as (
         -- attributes
         pipeline_name,
         run_status,
-        {{ source_column_or_null(source('orchestra', 'pipeline_runs'), 'triggered_by') }} as triggered_by,
+        trigger_type as triggered_by,
         branch as git_branch,
         commit as git_commit_sha,
         account_id,
@@ -44,7 +65,7 @@ renamed as (
         _dlt_load_id,
         _dlt_id
 
-    from source
+    from joined
 
 )
 

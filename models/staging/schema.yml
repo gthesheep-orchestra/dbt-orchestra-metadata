@@ -25,7 +25,7 @@ models:
               arguments:
                 values: ['CREATED', 'RUNNING', 'SUCCEEDED', 'WARNING', 'FAILED', 'CANCELLING', 'CANCELLED']
       - name: triggered_by
-        description: User or system that initiated the run
+        description: What started the run (e.g. SCHEDULED, WEBHOOK, MANUAL, TRIGGER_EVENT)
       - name: git_branch
         description: Git branch the pipeline ran from
       - name: git_commit_sha
@@ -254,9 +254,9 @@ models:
       - name: asset_status
         description: Current status of the asset
       - name: upstream_dependencies
-        description: JSON array of upstream dependencies
+        description: JSON array of the external_ids of upstream assets
       - name: downstream_dependencies
-        description: JSON array of downstream dependencies
+        description: JSON array of the external_ids of downstream assets
       - name: row_count
         description: Number of rows (for tables/views)
       - name: size_bytes

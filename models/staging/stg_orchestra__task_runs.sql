@@ -4,13 +4,38 @@ with source as (
 
 ),
 
+matrix_parents as (
+
+    select
+        id as parent_task_run_id,
+        task_id as parent_task_id
+    from source
+    where matrix_parent
+
+),
+
+joined as (
+
+    select
+        source.*,
+        matrix_parents.parent_task_id
+    from source
+    left join matrix_parents
+        on matrix_parents.parent_task_run_id
+            = {{ source_column_or_null(source('orchestra', 'task_runs'), 'matrix_parent_id') }} -- noqa: RF02
+
+),
+
 renamed as (
 
     select
         -- ids
         id as task_run_id,
         pipeline_run_id,
-        {{ source_column_or_null(source('orchestra', 'task_runs'), 'unique_task_id') }} as unique_task_id,
+        -- task_id is only unique within a pipeline, and each matrix child has its own
+        {{
+            dbt.concat(['pipeline_id', "'.'", 'coalesce(parent_task_id, task_id)'])
+        }} as unique_task_id,
 
         -- attributes
         task_name,
@@ -53,7 +78,7 @@ renamed as (
         _dlt_load_id,
         _dlt_id
 
-    from source
+    from joined
 
 )
 

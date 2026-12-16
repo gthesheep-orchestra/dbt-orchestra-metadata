@@ -87,3 +87,26 @@ macros:
       - name: n
         type: integer
         description: Number of days to subtract from the current timestamp.
+
+  - name: dlt_child_table
+    description: >
+      Selects one value column from a dlt child table, with the keys that join it to
+      its parent. Returns no rows when dlt has not created the table yet.
+    arguments:
+      - name: relation
+        type: relation
+        description: Source relation of the child table.
+      - name: value_column
+        type: string
+        description: Column to select alongside the dlt keys.
+
+  - name: json_array_agg
+    description: >
+      Aggregates an expression into a JSON array string, using adapter-specific SQL.
+    arguments:
+      - name: expression
+        type: string
+        description: SQL expression to aggregate.
+      - name: order_by
+        type: string
+        description: SQL expression to order the array by.

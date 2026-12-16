@@ -306,9 +306,9 @@ models:
                 type: sum
                 label: "Total Downstream Dependencies"
       - name: upstream_dependencies
-        description: JSON array of upstream dependencies
+        description: JSON array of the external_ids of upstream assets
       - name: downstream_dependencies
-        description: JSON array of downstream dependencies
+        description: JSON array of the external_ids of downstream assets
       - name: row_count
         description: Number of rows in the asset
         config:

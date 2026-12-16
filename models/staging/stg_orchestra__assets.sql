@@ -4,6 +4,38 @@ with source as (
 
 ),
 
+upstream as (
+
+    select
+        _dlt_parent_id,
+        {{ json_array_agg('value', '_dlt_list_idx') }} as upstream_dependencies
+    from ({{ dlt_child_table(source('orchestra', 'assets__upstream_dependencies'), 'value') }}) as dependencies
+    group by 1
+
+),
+
+downstream as (
+
+    select
+        _dlt_parent_id,
+        {{ json_array_agg('value', '_dlt_list_idx') }} as downstream_dependencies
+    from ({{ dlt_child_table(source('orchestra', 'assets__downstream_dependencies'), 'value') }}) as dependencies
+    group by 1
+
+),
+
+joined as (
+
+    select
+        source.*,
+        upstream.upstream_dependencies,
+        downstream.downstream_dependencies
+    from source
+    left join upstream on source._dlt_id = upstream._dlt_parent_id
+    left join downstream on source._dlt_id = downstream._dlt_parent_id
+
+),
+
 renamed as (
 
     select
@@ -17,11 +49,9 @@ renamed as (
         integration,
         status as asset_status,
 
-        -- dependencies (kept as JSON for downstream parsing)
-        {{ source_column_or_null(source('orchestra', 'assets'), 'upstream_dependencies') }} as upstream_dependencies,
-        {{
-            source_column_or_null(source('orchestra', 'assets'), 'downstream_dependencies')
-        }} as downstream_dependencies,
+        -- dependencies, as JSON arrays of asset external_ids
+        upstream_dependencies,
+        downstream_dependencies,
 
         -- metrics
         row_count,
@@ -44,7 +74,7 @@ renamed as (
         _dlt_load_id,
         _dlt_id
 
-    from source
+    from joined
 
 )
 
