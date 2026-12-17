@@ -11,8 +11,9 @@ with pipeline_runs as (
 
     select * from {{ ref('stg_orchestra__pipeline_runs') }}
 
+    -- Filter on load, not updated_at_utc: backfills and late changes arrive with older timestamps.
     {% if is_incremental() %}
-    where updated_at_utc > (select max(updated_at_utc) from {{ this }})
+    where _dlt_load_id > (select max(_dlt_load_id) from {{ this }})
     {% endif %}
 
 ),
@@ -70,8 +71,8 @@ final as (
         pr.duration_seconds / 60.0 as duration_minutes,
 
         -- status flags
-        pr.is_failed    as is_successful,
-        pr.is_successful as is_failed,
+        pr.is_successful,
+        pr.is_failed,
         pr.is_in_progress,
         pr.is_cancelled,
         pr.has_warning,

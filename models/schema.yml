@@ -41,8 +41,6 @@ sources:
                     severity: warn
                   arguments:
                     values: ['CREATED', 'RUNNING', 'SUCCEEDED', 'WARNING', 'FAILED', 'CANCELLING', 'CANCELLED']
-          - name: triggered_by
-            description: User or system that initiated the pipeline run
           - name: account_id
             description: Identifier of the Orchestra account that owns this pipeline run (UUID4)
           - name: created_at
@@ -104,11 +102,14 @@ sources:
             description: ID of the parent pipeline run (UUID4)
           - name: account_id
             description: Identifier of the Orchestra account that owns this task run (UUID4)
-          - name: unique_task_id
+          - name: pipeline_id
+            description: Identifier of the pipeline the task belongs to (UUID4)
+          - name: task_id
             description: |
-              Stable identifier for the logical task, shared across retries/matrix-mapped
-              executions of the same task definition. Use this (not `id`) to dedupe task
-              executions when counting "how many tasks" ran.
+              Identifier of the task in its pipeline's definition. Not unique across
+              pipelines. Each matrix child has its own, prefixed with its parent's.
+          - name: matrix_parent_id
+            description: Task run ID of the matrix parent, for matrix children
           - name: task_parameters
             description: |
               Task-level configuration payload. dlt flattens this nested JSON object
@@ -238,10 +239,6 @@ sources:
             description: External identifier for the asset in its native system
           - name: status
             description: Current status of the asset
-          - name: upstream_dependencies
-            description: JSON array of upstream asset dependencies
-          - name: downstream_dependencies
-            description: JSON array of downstream asset dependencies
           - name: row_count
             description: Number of rows in the asset (for tables/views)
           - name: bytes
@@ -252,6 +249,19 @@ sources:
             description: dlt load identifier for tracking ingestion batches
           - name: _dlt_id
             description: dlt unique row identifier
+      - name: assets__upstream_dependencies
+        description: |
+          dlt child table of `assets`: the `external_id` of each asset it depends on,
+          in `value`. Join `_dlt_parent_id` to `assets._dlt_id`.
+      - name: assets__downstream_dependencies
+        description: |
+          dlt child table of `assets`: the `external_id` of each asset that depends on
+          it, in `value`. Join `_dlt_parent_id` to `assets._dlt_id`.
+      - name: pipeline_runs__triggered_by
+        description: |
+          dlt child table of `pipeline_runs`: what triggered each run, in order, with
+          the kind of trigger in `trigger_type` (e.g. SCHEDULED, WEBHOOK, MANUAL).
+          Join `_dlt_parent_id` to `pipeline_runs._dlt_id`.
       - name: incidents
         description: |
           Incidents from the Orchestra API `/incidents` endpoint, archived ones included.

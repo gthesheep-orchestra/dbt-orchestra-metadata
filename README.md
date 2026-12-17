@@ -49,7 +49,13 @@ The package works with data ingested from the Orchestra API via [dlt](https://dl
 
 `pipeline_runs`, `task_runs`, and `operations` also carry an `account_id`, scoping each row to the Orchestra account that owns it.
 
-Data is incrementally loaded with a 7-day lookback window for time-series data, ensuring fresh metrics while managing API load efficiently.
+The fact tables pick up every row dlt has loaded since their last run, including backfilled history. The daily and weekly metrics models only recompute recent periods, so after backfilling older history, rebuild them:
+
+```bash
+dbt build --full-refresh --select metrics_daily_summary metrics_weekly_sao_adoption metrics_weekly_pipeline_duration
+```
+
+A full refresh of the two weekly models keeps only their last 180 days. `metrics_weekly_model_reuse` is left out because it would keep only 30.
 
 ### Use Cases
 

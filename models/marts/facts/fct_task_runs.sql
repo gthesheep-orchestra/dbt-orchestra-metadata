@@ -11,8 +11,9 @@ with task_runs as (
 
     select * from {{ ref('stg_orchestra__task_runs') }}
 
+    -- Filter on load, not updated_at_utc: backfills and late changes arrive with older timestamps.
     {% if is_incremental() %}
-    where updated_at_utc > (select max(updated_at_utc) from {{ this }})
+    where _dlt_load_id > (select max(_dlt_load_id) from {{ this }})
     {% endif %}
 
 ),

@@ -4,8 +4,12 @@ models:
   - name: fct_pipeline_runs
     description: |
       Fact table containing pipeline run events with enriched task statistics.
-      Incrementally loaded based on updated_at_utc timestamp.
+      Incrementally loaded by dlt load, so backfilled rows are picked up.
       Grain: One row per pipeline run.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_orchestra__pipeline_runs')
     columns:
       - name: pipeline_run_id
         description: Unique identifier for the pipeline run
@@ -56,7 +60,7 @@ models:
               type: string
               label: "Run Status"
       - name: triggered_by
-        description: User or system that initiated the run
+        description: What started the run (e.g. SCHEDULED, WEBHOOK, MANUAL, TRIGGER_EVENT)
         config:
           meta:
             dimension:
@@ -300,8 +304,12 @@ models:
   - name: fct_task_runs
     description: |
       Fact table containing task run events with enriched operation statistics.
-      Incrementally loaded based on updated_at_utc timestamp.
+      Incrementally loaded by dlt load, so backfilled rows are picked up.
       Grain: One row per task run.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_orchestra__task_runs')
     columns:
       - name: task_run_id
         description: Unique identifier for the task run
@@ -741,8 +749,12 @@ models:
   - name: fct_operations
     description: |
       Fact table containing individual operation events with enriched context.
-      Incrementally loaded based on created_at_utc timestamp.
+      Incrementally loaded by dlt load, so backfilled rows are picked up.
       Grain: One row per operation.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_orchestra__operations')
     columns:
       - name: operation_id
         description: Unique identifier for the operation
