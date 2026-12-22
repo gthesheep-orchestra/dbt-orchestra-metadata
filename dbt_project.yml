@@ -23,6 +23,9 @@ vars:
   orchestra_source_database: null  # Set to your database if using multi-db
   # Keep dbt_project_evaluator off unless explicitly enabled in a command.
   run_dbt_project_evaluator: false
+  # BigQuery only: build the graph edge models and the orchestra_context_graph
+  # property graph over the marts.
+  create_context_graph: false
 
 models:
   orchestra_metadata:

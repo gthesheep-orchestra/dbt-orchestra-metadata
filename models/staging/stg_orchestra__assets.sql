@@ -42,6 +42,7 @@ renamed as (
         -- ids
         asset_id,
         external_id,
+        {{ source_column_or_null(source('orchestra', 'assets'), 'account_id') }} as account_id,
 
         -- attributes
         asset_name,

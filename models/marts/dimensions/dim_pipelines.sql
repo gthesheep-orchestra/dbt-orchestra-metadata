@@ -16,6 +16,7 @@ pipeline_stats as (
     select
         pipeline_id,
         pipeline_name,
+        account_id,
 
         -- run counts
         count(*) as total_runs,
@@ -44,7 +45,7 @@ pipeline_stats as (
 
     from pipeline_runs
     where not is_in_progress
-    group by 1, 2
+    group by 1, 2, 3
 
 ),
 
@@ -64,6 +65,7 @@ incident_stats as (
 select
     pipeline_stats.pipeline_id,
     pipeline_name,
+    account_id,
     total_runs,
     successful_runs,
     failed_runs,

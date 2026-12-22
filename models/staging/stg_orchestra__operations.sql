@@ -26,6 +26,9 @@ renamed as (
         id as operation_id,
         task_run_id,
         external_id,
+        -- the asset the operation built or tested; external_id is the integration's own id
+        {{ source_column_or_null(source('orchestra', 'operations'), 'asset_external_id') }}
+            as asset_external_id,
 
         -- attributes
         operation_name,

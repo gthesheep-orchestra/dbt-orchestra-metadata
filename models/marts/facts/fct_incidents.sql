@@ -43,7 +43,8 @@ pipeline_context as (
 
     select
         pipeline_run_id,
-        pipeline_name
+        pipeline_name,
+        account_id
     from {{ ref('stg_orchestra__pipeline_runs') }}
 
 ),
@@ -56,6 +57,7 @@ final as (
         fpe.pipeline_id,
         fpe.pipeline_run_id,
         i.monitor_id,
+        pc.account_id,
 
         -- attributes
         i.incident_name,

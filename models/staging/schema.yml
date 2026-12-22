@@ -167,6 +167,8 @@ models:
                 field: task_run_id
       - name: external_id
         description: External identifier from the integration
+      - name: asset_external_id
+        description: External id of the asset the operation built or tested, matching assets.external_id
       - name: operation_name
         description: Name of the operation
       - name: operation_status
@@ -241,6 +243,8 @@ models:
           - not_null
       - name: external_id
         description: External identifier in the source system
+      - name: account_id
+        description: Orchestra account that owns the asset
       - name: asset_name
         description: Name of the asset
       - name: asset_type

@@ -23,6 +23,14 @@ models:
             dimension:
               type: string
               label: "Pipeline Name"
+      - name: account_id
+        description: Orchestra account that owns the pipeline
+        config:
+          meta:
+            dimension:
+              type: string
+              label: "Account ID"
+              hidden: true
       - name: total_runs
         description: Total number of completed pipeline runs
         config:
@@ -257,6 +265,14 @@ models:
             dimension:
               type: string
               label: "External ID"
+      - name: account_id
+        description: Orchestra account that owns the asset
+        config:
+          meta:
+            dimension:
+              type: string
+              label: "Account ID"
+              hidden: true
       - name: asset_name
         description: Name of the asset
         config:

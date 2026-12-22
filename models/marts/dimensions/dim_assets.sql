@@ -16,6 +16,7 @@ final as (
     select
         asset_id,
         external_id,
+        account_id,
         asset_name,
         asset_type,
         integration,

@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: edge_asset_lineage
+    description: |
+      Asset to asset lineage, one row per dependency, with dim_assets' upstream
+      external_ids resolved to asset_ids in the same account. Edge table for
+      orchestra_context_graph, which its post_hook recreates. BigQuery only;
+      enable with the create_context_graph var.
+    columns:
+      - name: upstream_asset_id
+        description: Asset that feeds the downstream asset
+        data_tests:
+          - not_null
+      - name: downstream_asset_id
+        description: Asset built from the upstream asset
+        data_tests:
+          - not_null
+
+  - name: edge_operation_assets
+    description: |
+      Each operation linked to the asset it built or tested, through the
+      operation's asset_external_id. Edge table for orchestra_context_graph.
+    columns:
+      - name: operation_id
+        description: Operation that touched the asset
+        data_tests:
+          - not_null
+          - unique
+      - name: asset_id
+        description: Asset the operation touched
+        data_tests:
+          - not_null

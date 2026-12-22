@@ -1138,6 +1138,14 @@ models:
               type: string
               label: "Monitor ID"
               hidden: true
+      - name: account_id
+        description: Orchestra account that owns the pipeline that raised the incident
+        config:
+          meta:
+            dimension:
+              type: string
+              label: "Account ID"
+              hidden: true
       - name: incident_name
         description: Name of the incident
         config:
