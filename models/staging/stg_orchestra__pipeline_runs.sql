@@ -51,7 +51,7 @@ renamed as (
         -- calculated fields
         case
             when completed_at is not null and started_at is not null
-                then {{ timestamp_diff_seconds('completed_at', 'started_at') }}
+                then cast({{ timestamp_diff_seconds('completed_at', 'started_at') }} as {{ dbt.type_float() }})
         end as duration_seconds,
 
         -- status flags

@@ -37,7 +37,7 @@ renamed as (
 
         -- metrics
         rows_affected,
-        operation_duration as duration_seconds,
+        cast(operation_duration as {{ dbt.type_float() }}) as duration_seconds,
 
         -- warehouse usage, in native units that differ per warehouse
         -- (e.g. BigQuery bytes, Snowflake credits)
