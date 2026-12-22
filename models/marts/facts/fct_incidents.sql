@@ -79,7 +79,7 @@ final as (
         -- dismissed incidents also get a resolved time, but weren't fixed
         case
             when i.is_resolved
-                then {{ timestamp_diff_seconds('i.resolved_at_utc', 'i.created_at_utc') }}
+                then cast({{ timestamp_diff_seconds('i.resolved_at_utc', 'i.created_at_utc') }} as {{ dbt.type_float() }})
         end as time_to_resolve_seconds,
 
         -- status flags
